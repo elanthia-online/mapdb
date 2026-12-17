@@ -77,7 +77,7 @@ and `stringprocs-gs.tar.gz`.
    `CARTOGRAPHER_REF` in `.github/workflows/validate.yml`):
 
    ```sh
-   git clone --branch v1.0.0 --depth 1 https://github.com/elanthia-online/cartographer ../cartographer
+   git clone --branch v1.0.1 --depth 1 https://github.com/elanthia-online/cartographer ../cartographer
    ruby ../cartographer/exe/cartographer check gs
    ruby ../cartographer/exe/cartographer check --dr dr
    ```

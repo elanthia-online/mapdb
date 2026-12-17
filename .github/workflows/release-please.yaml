@@ -25,7 +25,7 @@ name: release-please
 env:
   # Keep in step with validate.yml.
   # The commit a release tag points to; bump it to take a new release.
-  CARTOGRAPHER_REF: ae3d3bf6b86b14e6dbbf2a59a1d9f08fa283b1f3 # v1.0.0
+  CARTOGRAPHER_REF: 565c729608118bc00fa73f134e0ce9a834ef17f2 # v1.0.1
   # One directory per game: gs/rooms and dr/rooms.
   GAMES: gs dr
 
