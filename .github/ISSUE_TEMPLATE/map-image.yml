@@ -1,0 +1,39 @@
+name: Map image
+description: A map picture is missing, wrong or out of date, or a room's box on it is in the wrong place.
+title: "gs: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start the title with the game: `gs:` for GemStone IV, `dr:` for DragonRealms. A bot fixes it to match the game you pick below.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - GemStone IV
+        - DragonRealms
+    validations:
+      required: true
+  - type: input
+    id: image
+    attributes:
+      label: Image file
+      description: The name in `gs/images/` or `dr/images/`, if you know it.
+    validations:
+      required: false
+  - type: input
+    id: rooms
+    attributes:
+      label: Room ids
+      placeholder: "228"
+    validations:
+      required: false
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong
+      description: Attach a screenshot if it helps.
+    validations:
+      required: true

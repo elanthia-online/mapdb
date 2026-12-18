@@ -1,0 +1,9 @@
+# Blank issues stay on for repository and CI work.
+blank_issues_enabled: true
+contact_links:
+  - name: go2 or another script
+    url: https://github.com/elanthia-online/scripts/issues
+    about: go2's options, messages and settings live in the scripts repository.
+  - name: Lich
+    url: https://github.com/elanthia-online/lich-5/issues
+    about: Loading the map, pathfinding, Room and Map objects.
