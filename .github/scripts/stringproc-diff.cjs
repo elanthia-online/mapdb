@@ -22,11 +22,15 @@ const isProc = isProcFile
 
 // Text safe inside a code block: CRLF folded to LF, and C0 control
 // characters other than tab and newline removed. Characters that change how a
-// line reads without being seen (C1 controls, zero-width characters, bidi
-// overrides and isolates, the BOM) are shown as <U+XXXX> markers instead, so a
-// reviewer sees that the file contains them rather than text that reads
-// differently from what runs.
-const INVISIBLE = /[\u0080-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g
+// line reads or runs without being seen are shown as <U+XXXX> markers instead,
+// so a reviewer sees that the file contains them rather than text that reads
+// differently from what runs: C1 controls, the line and paragraph separators,
+// and Unicode's Default_Ignorable_Code_Point set (zero-width characters, bidi
+// marks, overrides and isolates, word joiners and invisible operators, the soft
+// hyphen, the Hangul fillers, tag characters, variation selectors, the BOM).
+// Ruby accepts many of these inside identifiers, so `admin` and `ad<U+2060>min`
+// are different variables. The u flag keeps astral characters (tags) whole.
+const INVISIBLE = /[\u0080-\u009f\u2028\u2029\p{Default_Ignorable_Code_Point}]/gu
 const plain = s => String(s ?? '')
   .replace(/\r\n?/g, '\n')
   .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')

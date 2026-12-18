@@ -79,6 +79,17 @@ test('invisible and C1 characters show as <U+XXXX> markers', () => {
   assert.ok(fileBlock(P(1, 2, 'modified', '+caf\u00e9 \u2713')).includes('caf\u00e9 \u2713'), 'ordinary non-ASCII is left alone')
 })
 
+test('every default-ignorable code point is marked, astral ones whole', () => {
+  // Word joiner and invisible operators, soft hyphen, Arabic letter mark,
+  // Hangul fillers, a tag character (astral), line separator.
+  const cps = [0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0x00AD, 0x061C, 0x3164, 0xFFA0, 0x115F, 0xE0041, 0x2028]
+  const b = fileBlock(P(1, 2, 'modified', '+ad' + cps.map(c => String.fromCodePoint(c)).join('') + 'min = 1'))
+  for (const c of cps) assert.ok(b.includes(`<U+${c.toString(16).toUpperCase().padStart(4, '0')}>`), c.toString(16))
+  assert.ok(!/[\p{Default_Ignorable_Code_Point}\u2028]/u.test(b), 'none survive raw')
+  assert.ok(!/[\ud800-\udfff]/.test(b.replace(/[\u{10000}-\u{10FFFF}]/gu, '')), 'no lone surrogate halves')
+  assert.ok(fileBlock(P(1, 2, 'modified', '+\u{1F600} ok')).includes('\u{1F600} ok'), 'a plain emoji is left alone')
+})
+
 test('a rename with no content change says so; one with changes but no patch keeps the files-view note', () => {
   const pure = { filename: 'gs/rooms/7157/timeto/stringproc-36342.rb', previous_filename: 'gs/rooms/7157/timeto/stringproc-8575.rb', status: 'renamed', changes: 0 }
   assert.match(fileBlock(pure), /\(renamed; contents unchanged\)/)
