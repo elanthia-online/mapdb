@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/elanthia-online/mapdb/compare/v1.0.0...v1.1.0) (2026-12-18)
+
+
+### Features
+
+* add the map images and check them on every PR ([#20](https://github.com/elanthia-online/mapdb/issues/20)) ([51148e5](https://github.com/elanthia-online/mapdb/commit/51148e5a90015b3346371b6fc6d9b90914a12924))
+
 ## [1.0.0](https://github.com/elanthia-online/mapdb/compare/v0.3.0...v1.0.0) (2026-12-17)
 
 
