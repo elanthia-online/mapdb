@@ -113,7 +113,8 @@ Deleting a room fails while another room still leads to it. Only problems your c
 count; older problems in a room you edit don't block you.
 
 StringProcs are Ruby that runs on every player's machine, so changes to them need a maintainer's
-review.
+review. CI posts the Ruby diff of every StringProc a PR adds, changes or removes as a comment, so it
+can be read without opening each file.
 
 ### Titles and labels
 

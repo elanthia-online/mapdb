@@ -1,5 +1,6 @@
 # Tests the scripts the PR workflows run (title scope, labels, issue
-# prefixes). They decide whether a PR can merge, so the tests run on every PR.
+# prefixes, the StringProc diff comment). They decide whether a PR can
+# merge, so the tests run on every PR.
 #
 # A workflow of its own, not a job in validate.yml: validation-comment.yml
 # reads validate's overall result as the room validation result, so a failing
