@@ -1,0 +1,32 @@
+# Tests the scripts the PR workflows run (title scope, labels, issue
+# prefixes). They decide whether a PR can merge, so the tests run on every PR.
+#
+# A workflow of its own, not a job in validate.yml: validation-comment.yml
+# reads validate's overall result as the room validation result, so a failing
+# test there would be reported as a failed room check. No paths filter, so it
+# can be a required check without leaving unrelated PRs pending.
+name: scripts
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scripts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    name: scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      # Node's built-in test runner; no dependencies.
+      - name: Test the workflow scripts
+        run: node --test .github/scripts/test/*.test.cjs

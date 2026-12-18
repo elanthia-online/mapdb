@@ -1,0 +1,52 @@
+name: New route or travel method
+description: Add a way to travel the map doesn't know about, such as an item, a portal, a ferry or a shortcut, usually as a StringProc.
+title: "gs: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start the title with the game: `gs:` for GemStone IV, `dr:` for DragonRealms. A bot fixes it to match the game you pick below.
+        A route that only some players can use (it needs an item, a fee or a setting) has to stay hidden from everyone else. Its `timeto` returns `nil` unless the player qualifies; see the SoS caravan's `UserVars.mapdb_car_to_sos`.
+        Issues are public: don't paste character names.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - GemStone IV
+        - DragonRealms
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: rooms
+    attributes:
+      label: Rooms it connects
+      description: Lich room ids, from and to. Say if it works in both directions.
+      placeholder: 25218 <-> 25231
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How the travel works in game
+      description: The commands and the game's replies, including failures (cooldowns, already active, not enough silver). Names replaced.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Who can use it
+      description: An item, a fee, a quest, a profession. Whether go2 needs an on/off setting for it.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Proposed wayto / timeto (optional)
+      description: StringProc code, or a link to a script that patches the map in memory today.
+      render: ruby
+    validations:
+      required: false

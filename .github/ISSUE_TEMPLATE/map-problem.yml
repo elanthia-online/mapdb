@@ -1,0 +1,71 @@
+name: Map problem
+description: A room or route in the map is wrong. A missing or wrong exit, travel that fails or stalls, or a wrong title, description, tag or image box.
+title: "gs: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start the title with the game: `gs:` for GemStone IV, `dr:` for DragonRealms. A bot fixes it to match the game you pick below.
+        Issues are public: don't paste character names. Replace them in any game text or log you include.
+        go2's own options and messages belong in [elanthia-online/scripts](https://github.com/elanthia-online/scripts/issues), and Lich's map code in [elanthia-online/lich-5](https://github.com/elanthia-online/lich-5/issues).
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - GemStone IV
+        - DragonRealms
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: instance
+    attributes:
+      label: Instance (if it only happens on one)
+      options:
+        - Any
+        - Prime
+        - Platinum
+        - Shattered
+        - Test
+        - Fallen (DR)
+    validations:
+      required: false
+  - type: input
+    id: rooms
+    attributes:
+      label: Room ids
+      description: Lich room ids (`;e echo Room.current.id`). For a route, the start and end rooms.
+      placeholder: 25218, 25231
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: What go2 or the map does now. For a travel problem, the go2 command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+      description: The right exit, title, tag or route.
+    validations:
+      required: true
+  - type: textarea
+    id: game_text
+    attributes:
+      label: Game text
+      description: The room as the game shows it, or the lines around the failure. Names replaced.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: map_version
+    attributes:
+      label: Map version (if you know it)
+      description: The mapdb release your map came from, or the date of your map file.
+    validations:
+      required: false

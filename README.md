@@ -101,8 +101,9 @@ and `stringprocs-gs.tar.gz`.
    work so it can be recovered, before running it. Then run `check` again.
 
    Ruby 4.0 or newer; cartographer needs no gems.
-3. Open a pull request with a [Conventional Commits](https://www.conventionalcommits.org/) title,
-   e.g. `fix(rooms): correct wayto for room 12345`.
+3. Open a pull request with a [Conventional Commits](https://www.conventionalcommits.org/) title
+   whose scope is the game it changes, e.g. `fix(gs): correct wayto for room 12345`. See
+   [Titles and labels](#titles-and-labels).
 
 Every pull request is validated: the whole tree must be canonical and build into a valid map, and
 for pull requests that change files under `gs/rooms` or `dr/rooms`, the bot posts the results as a comment. The
@@ -113,6 +114,56 @@ count; older problems in a room you edit don't block you.
 
 StringProcs are Ruby that runs on every player's machine, so changes to them need a maintainer's
 review.
+
+### Titles and labels
+
+Both games share one repository, one changelog and one version, so every title says which game
+it's about. A pull request's title becomes its squash commit and its line in `CHANGELOG.md`.
+
+| | Title | Example |
+|---|---|---|
+| Pull request changing `gs/` | `type(gs): summary` | `fix(gs): exit from 25218 to 25231` |
+| Pull request changing `dr/` | `type(dr): summary` | `feat(dr): add the exit from room 1903 to 1904` |
+| Pull request changing both | `type(gs,dr): summary` | `fix(gs,dr): drop the stray timeto keys` |
+| Anything else | no game scope | `ci: ...`, `docs: ...` |
+| Issue | `gs: summary`, `dr: summary` | `gs: room 25218 has no exit to the SoS pit` |
+
+Use `fix` for corrections and `feat` for new rooms, areas or routes. The `game-scope` check fails a
+pull request whose scope doesn't match the files it changes, and says what the title should be.
+Issues opened from a form get their prefix and `game:` label from the form's Game field.
+
+Pull requests are labeled from the files they change, after validation runs:
+
+| Label | When |
+|---|---|
+| `game: gs`, `game: dr` | Files under `gs/` or `dr/` |
+| `stringproc` | Any file under a room's `wayto/` or `timeto/` (a map maintainer must review it) |
+| `new-room`, `deleted-room` | A `room.json` added or removed |
+| `images` | Files under `gs/images/` or `dr/images/` |
+| `in-game` | Opened by `;repository mapdb submit` (below) |
+
+### Submitting from inside Lich
+
+`;repository mapdb submit` (lich-5 RFC 1678, §5.5.2) opens pull requests from the player's own fork.
+GitHub doesn't apply the pull request template to a pull request opened through the API, so the
+client writes the title and body itself, in this format:
+
+- **One game per pull request.** The game comes from `XMLData.game`: any `GS` instance is `gs`, any
+  `DR` instance is `dr`.
+- **Title:** `fix(<game>): update 12 rooms (2 added)`, or `feat(<game>): ...` when it adds rooms.
+- **Body:** starts with a header the checks read, then a table of the changed rooms (id, title,
+  which fields changed). No character names.
+
+  ```
+  <!-- mapdb-submit v1 game=gs base=v1.1.0 client=3.0.0 -->
+  ```
+
+  `game` is `gs` or `dr`; `base` is the mapdb release the player's map came from; `client` is
+  `repository.lic`'s version. The check fails a submission that changes another game's files, and
+  the labeler adds `in-game`.
+- **Branch:** `mapdb/<game>-<timestamp>` in the player's fork.
+- **Open it with `maintainer_can_modify: true`**, so maintainers can fix it up or renumber new
+  rooms (RFC §5.5.4) without waiting for the player.
 
 ### Map images
 

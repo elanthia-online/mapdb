@@ -1,0 +1,34 @@
+# Keeps an issue's game label ("game: gs", "game: dr") and title prefix
+# ("gs: ", "dr: ", "gs,dr: ") in step with the Game field of the issue forms.
+# Issues opened without a form are left alone.
+#
+# Runs from main with an issues-write token. The issue's text is only matched
+# against fixed patterns in issue-game.cjs; nothing from it reaches a shell.
+# Its own title edit doesn't trigger another run (GITHUB_TOKEN events don't).
+name: issue-game
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-game-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            await require('./.github/scripts/issue-game.cjs')({ github, context, core })

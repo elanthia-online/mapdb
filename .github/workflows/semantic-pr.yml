@@ -21,3 +21,48 @@ jobs:
       - uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6.1.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The title's scope names the game the PR changes: type(gs), type(dr) or
+  # type(gs,dr), and no game scope when no file under gs/ or dr/ changes.
+  # Runs on edited too, so fixing the title re-runs it. Like check-images.rb in
+  # validate.yml, the base branch's copy of the script is used when it has one.
+  game-scope:
+    name: game-scope
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      # The merge commit and its first parent (the base it merges into), so git
+      # can list every changed path: the API's file list stops at 3000 files,
+      # and bulk map PRs change tens of thousands. Sparse, so only the scripts
+      # are written to disk; git diff needs only the trees.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: head
+          fetch-depth: 2
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: List changed paths
+        working-directory: head
+        run: |
+          set -euo pipefail
+          # Both sides of a rename, NUL-separated so no name is parsed by the shell.
+          git diff --name-only -z --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed-paths.z"
+          echo "$(tr -cd '\0' < "$RUNNER_TEMP/changed-paths.z" | wc -c) changed paths"
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CHANGED_PATHS: ${{ runner.temp }}/changed-paths.z
+        with:
+          script: |
+            const fs = require('fs')
+            const path = require('path')
+            const base = path.join(process.env.GITHUB_WORKSPACE, 'base/.github/scripts/pr-scope.cjs')
+            const head = path.join(process.env.GITHUB_WORKSPACE, 'head/.github/scripts/pr-scope.cjs')
+            await require(fs.existsSync(base) ? base : head)({ github, context, core })

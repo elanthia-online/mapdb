@@ -1,4 +1,5 @@
-# Posts validate.yml's results on the pull request.
+# Posts validate.yml's results on the pull request, and labels it by what it
+# changes (pr-labels.cjs: game, StringProcs, new or deleted rooms, images).
 #
 # Runs on workflow_run, so it uses this file from main and has a write token,
 # but never checks out or runs anything from the PR. The artifact it reads was
@@ -20,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      # issues: write creates a missing label the first time it's used.
+      issues: write
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,3 +42,15 @@ jobs:
           script: |
             const run = context.payload.workflow_run
             await require('./.github/scripts/validation-comment.cjs')({ github, context, core, run, dir: process.env.RESULTS_DIR })
+      # The labels come from the PR's file list as the API reports it, not from
+      # the artifact. A failed comment doesn't stop the labels.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        if: ${{ !cancelled() }}
+        env:
+          RESULTS_DIR: ${{ runner.temp }}/validation
+        with:
+          script: |
+            const run = context.payload.workflow_run
+            const dir = process.env.RESULTS_DIR
+            const pr = await require('./.github/scripts/validation-comment.cjs').resolvePr({ github, context, core, run, dir })
+            if (pr) await require('./.github/scripts/pr-labels.cjs')({ github, context, core, pr })

@@ -62,18 +62,27 @@ function buildBody ({ conclusion, changedCount, results, runUrl }) {
   return lines.join('\n')
 }
 
-module.exports = async function postValidationComment ({ github, context, core, run, dir }) {
+// The pull request the artifact names, or null when the number is unusable or
+// the PR has moved past the commit the run checked. Shared with the labeler.
+async function resolvePr ({ github, context, core, run, dir }) {
   const number = (readText(dir, 'pr-number') || '').trim()
   if (!/^\d+$/.test(number)) {
     core.setFailed(`artifact has no usable PR number: ${JSON.stringify(number.slice(0, 20))}`)
-    return
+    return null
   }
   const { owner, repo } = context.repo
   const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: Number(number) })
   if (pr.head.sha !== run.head_sha) {
-    core.info(`PR #${number} head is ${pr.head.sha}, this run checked ${run.head_sha}; not commenting (stale run or mismatched number).`)
-    return
+    core.info(`PR #${number} head is ${pr.head.sha}, this run checked ${run.head_sha}; skipping (stale run or mismatched number).`)
+    return null
   }
+  return pr
+}
+
+module.exports = async function postValidationComment ({ github, context, core, run, dir }) {
+  const pr = await resolvePr({ github, context, core, run, dir })
+  if (!pr) return
+  const { owner, repo } = context.repo
 
   let results = null
   const raw = readText(dir, 'results.json')
@@ -100,6 +109,7 @@ module.exports = async function postValidationComment ({ github, context, core, 
   }
 }
 
+module.exports.resolvePr = resolvePr
 module.exports.buildBody = buildBody
 module.exports.clean = clean
 module.exports.fence = fence
