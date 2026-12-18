@@ -53,24 +53,42 @@ function checkScope ({ title, paths, body }) {
   return problems
 }
 
-// Every path the PR touches, the old name of a renamed file included.
+// Every path the PR touches, the old name of a renamed file included, from
+// the API. GitHub's listing stops at 3000 files, so this is the fallback; the
+// workflow normally passes the full list from git (CHANGED_PATHS).
 async function changedPaths ({ github, owner, repo, number }) {
   const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: number, per_page: 100 })
-  return files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean))
+  return { paths: files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean)), listed: files.length }
+}
+
+// @param file {string|undefined} NUL-separated paths from
+//   `git diff --name-only -z --no-renames HEAD^1 HEAD` (both sides of a rename)
+function readPathsFile (file) {
+  const fs = require('fs')
+  if (!file || !fs.existsSync(file)) return null
+  return fs.readFileSync(file, 'utf8').split('\0').filter(Boolean)
 }
 
 module.exports = async function run ({ github, context, core }) {
   const pr = context.payload.pull_request
   const { owner, repo } = context.repo
-  const paths = await changedPaths({ github, owner, repo, number: pr.number })
+  let paths = readPathsFile(process.env.CHANGED_PATHS)
+  if (!paths) {
+    const api = await changedPaths({ github, owner, repo, number: pr.number })
+    paths = api.paths
+    if (api.listed < pr.changed_files) {
+      core.warning(`GitHub listed ${api.listed} of ${pr.changed_files} changed files; the games may be incomplete.`)
+    }
+  }
   const problems = checkScope({ title: pr.title, paths, body: pr.body })
   if (problems.length > 0) {
     problems.forEach(p => core.error(p))
     core.setFailed('The title\'s scope does not match the games this PR changes.')
   } else {
-    core.info(`Scope matches: ${scopeFor(gamesTouched(paths)) || 'no game files'}.`)
+    core.info(`Scope matches: ${scopeFor(gamesTouched(paths)) || 'no game files'} (${paths.length} paths).`)
   }
 }
 
 module.exports.checkScope = checkScope
 module.exports.changedPaths = changedPaths
+module.exports.readPathsFile = readPathsFile

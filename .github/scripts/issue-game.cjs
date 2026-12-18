@@ -31,13 +31,16 @@ const GAME_LABELS = ['game: gs', 'game: dr']
 const { ensureLabel } = require('./pr-labels.cjs')
 
 module.exports = async function run ({ github, context, core }) {
-  const issue = context.payload.issue
+  const { owner, repo } = context.repo
+  // The event's copy of the issue is a snapshot from when it fired. Runs are
+  // queued, so read the issue as it is now: an earlier run may have changed
+  // its title or labels, and the field may have been edited again since.
+  const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number: context.payload.issue.number })
   const games = parseGame(issue.body)
   if (!games) {
     core.info('No Game field (not opened from a form); leaving the issue alone.')
     return
   }
-  const { owner, repo } = context.repo
   const title = normalizeTitle(issue.title, games)
   if (title !== issue.title) {
     await github.rest.issues.update({ owner, repo, issue_number: issue.number, title })
