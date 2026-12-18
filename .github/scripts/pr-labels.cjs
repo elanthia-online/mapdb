@@ -43,6 +43,7 @@ function labelsFor (files, body) {
   return [...out].sort()
 }
 
+// Creates a managed label the first time it's used. Also used by issue-game.cjs.
 async function ensureLabel ({ github, owner, repo, name }) {
   try {
     await github.rest.issues.getLabel({ owner, repo, name })
@@ -67,4 +68,5 @@ module.exports = async function applyLabels ({ github, context, core, pr }) {
 }
 
 module.exports.labelsFor = labelsFor
+module.exports.ensureLabel = ensureLabel
 module.exports.LABELS = LABELS

@@ -27,6 +27,8 @@ function normalizeTitle (title, games) {
 }
 
 const GAME_LABELS = ['game: gs', 'game: dr']
+// The labels' color and description live with the PR labeler, which manages them too.
+const { ensureLabel } = require('./pr-labels.cjs')
 
 module.exports = async function run ({ github, context, core }) {
   const issue = context.payload.issue
@@ -44,6 +46,7 @@ module.exports = async function run ({ github, context, core }) {
   const want = games.map(g => `game: ${g}`)
   const have = (issue.labels ?? []).map(l => l.name).filter(n => GAME_LABELS.includes(n))
   const add = want.filter(n => !have.includes(n))
+  for (const name of add) await ensureLabel({ github, owner, repo, name })
   if (add.length > 0) await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: add })
   for (const name of have.filter(n => !want.includes(n))) {
     await github.rest.issues.removeLabel({ owner, repo, issue_number: issue.number, name })
