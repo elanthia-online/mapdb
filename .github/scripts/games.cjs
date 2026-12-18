@@ -21,10 +21,13 @@ function scopeFor (games) {
   return GAMES.filter(g => games.includes(g)).join(',')
 }
 
-// The in-game submit header, written by `;repository mapdb submit`:
+// The in-game submit header, written by `;repository mapdb submit` as the very
+// start of the PR body:
 //   <!-- mapdb-submit v1 game=gs base=v1.1.0 client=3.0.0 -->
+// Only the start counts, so a description that quotes the format (a docs PR,
+// a review) isn't taken for a submission.
 // @returns {{version: string, fields: object}|null}
-const SUBMIT_HEADER = /<!--\s*mapdb-submit\s+(v\d+)((?:\s+[a-z_]+=[^\s>]*)*)\s*-->/i
+const SUBMIT_HEADER = /^\s*<!--\s*mapdb-submit\s+(v\d+)((?:\s+[a-z_]+=[^\s>]*)*)\s*-->/i
 
 function parseSubmitHeader (body) {
   const m = String(body ?? '').match(SUBMIT_HEADER)
