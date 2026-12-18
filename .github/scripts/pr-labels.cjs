@@ -7,7 +7,7 @@
 // removed when they stop applying (a later push dropped the files). Labels a
 // maintainer adds by hand are left alone.
 
-const { GAMES, gamesTouched, parseSubmitHeader } = require('./games.cjs')
+const { GAMES, gamesTouched, parseSubmitHeader, isProcFile } = require('./games.cjs')
 
 const LABELS = {
   'game: gs': { color: '1d76db', description: 'Changes GemStone IV map data' },
@@ -20,7 +20,6 @@ const LABELS = {
 }
 
 const ROOM_FILE = /^(gs|dr)\/rooms\/\d+\/room\.json$/
-const PROC_FILE = /^(gs|dr)\/rooms\/\d+\/(wayto|timeto)\//
 const IMAGE_FILE = /^(gs|dr)\/images\//
 
 // @param files {{filename: string, previous_filename?: string, status: string}[]}
@@ -32,7 +31,7 @@ function labelsFor (files, body) {
   const paths = files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean))
   for (const g of gamesTouched(paths)) out.add(`game: ${g}`)
   for (const f of files) {
-    if (PROC_FILE.test(f.filename) || (f.previous_filename && PROC_FILE.test(f.previous_filename))) out.add('stringproc')
+    if (isProcFile(f)) out.add('stringproc')
     if (IMAGE_FILE.test(f.filename) || (f.previous_filename && IMAGE_FILE.test(f.previous_filename))) out.add('images')
     if (ROOM_FILE.test(f.filename) && f.status === 'added') out.add('new-room')
     if (ROOM_FILE.test(f.filename) && f.status === 'removed') out.add('deleted-room')

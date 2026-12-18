@@ -10,19 +10,27 @@
 // StringProc can close the block or render as Markdown.
 
 const { fence } = require('./validation-comment.cjs')
+const { isProcFile } = require('./games.cjs')
 
 const MARKER = '<!-- mapdb-stringproc-diff -->'
 // GitHub rejects comments over 65,536 characters; leave room for the frame.
 const BUDGET = 60000
-const PROC_FILE = /^(gs|dr)\/rooms\/\d+\/(wayto|timeto)\//
 // Only this account's comment is ever edited.
 const ME = 'github-actions[bot]'
 
-const isProc = f => PROC_FILE.test(f.filename) || (f.previous_filename && PROC_FILE.test(f.previous_filename))
+const isProc = isProcFile
 
-// Text safe inside a code block: no NULs or other control characters except
-// tab and newline, CRLF folded to LF.
-const plain = s => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')
+// Text safe inside a code block: CRLF folded to LF, and C0 control
+// characters other than tab and newline removed. Characters that change how a
+// line reads without being seen (C1 controls, zero-width characters, bidi
+// overrides and isolates, the BOM) are shown as <U+XXXX> markers instead, so a
+// reviewer sees that the file contains them rather than text that reads
+// differently from what runs.
+const INVISIBLE = /[\u0080-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g
+const plain = s => String(s ?? '')
+  .replace(/\r\n?/g, '\n')
+  .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')
+  .replace(INVISIBLE, c => `<U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}>`)
 
 // One file's block: a header line naming the file, then GitHub's patch.
 function fileBlock (f) {
@@ -31,7 +39,9 @@ function fileBlock (f) {
     : `${f.filename} (${f.status})`
   const patch = f.patch
     ? plain(f.patch)
-    : '(GitHub shows no diff for this file here, usually because it is too large; see the files view.)'
+    : f.status === 'renamed' && !f.changes
+      ? '(renamed; contents unchanged)'
+      : '(GitHub shows no diff for this file here, usually because it is too large; see the files view.)'
   const text = `# ${plain(name)}\n${patch}`
   const fc = fence(text)
   return `${fc}diff\n${text}\n${fc}`

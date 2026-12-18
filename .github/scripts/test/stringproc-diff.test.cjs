@@ -70,6 +70,22 @@ test('control characters are stripped and CRLF folded', () => {
   assert.ok(!/[\r\u0000\u001b]/.test(b))
 })
 
+test('invisible and C1 characters show as <U+XXXX> markers', () => {
+  const sneaky = '+x = "a\u202Eb\u2066c\u2069" # \u200Bfoo\u0085\u009b\ufeff\u200f'
+  const b = fileBlock(P(1, 2, 'modified', sneaky))
+  assert.ok(!/[\u0080-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(b), 'none survive raw')
+  for (const m of ['<U+202E>', '<U+2066>', '<U+2069>', '<U+200B>', '<U+0085>', '<U+009B>', '<U+FEFF>', '<U+200F>']) assert.ok(b.includes(m), m)
+  assert.ok(b.includes('x = "a<U+202E>b'), 'the rest of the line is unchanged')
+  assert.ok(fileBlock(P(1, 2, 'modified', '+caf\u00e9 \u2713')).includes('caf\u00e9 \u2713'), 'ordinary non-ASCII is left alone')
+})
+
+test('a rename with no content change says so; one with changes but no patch keeps the files-view note', () => {
+  const pure = { filename: 'gs/rooms/7157/timeto/stringproc-36342.rb', previous_filename: 'gs/rooms/7157/timeto/stringproc-8575.rb', status: 'renamed', changes: 0 }
+  assert.match(fileBlock(pure), /\(renamed; contents unchanged\)/)
+  assert.doesNotMatch(fileBlock(pure), /shows no diff/)
+  assert.match(fileBlock({ ...pure, changes: 4 }), /shows no diff for this file/)
+})
+
 test('added, removed and renamed files are named', () => {
   const body = buildBody({
     files: [

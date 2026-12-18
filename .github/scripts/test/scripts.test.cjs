@@ -107,6 +107,11 @@ test('scope run: a wrong title fails the check', async () => {
 
 test('labels: from the file list', () => {
   assert.deepStrictEqual(labelsFor([f('gs/rooms/25218/wayto/stringproc-25231.rb', 'added'), f('gs/rooms/25218/room.json')], ''), ['game: gs', 'stringproc'])
+  // The label and the StringProc diff comment share one rule (games.cjs).
+  const diff = require('../stringproc-diff.cjs')
+  for (const file of [f('gs/rooms/1/timeto/stringproc-2.rb'), f('gs/rooms/1/room.json'), f('gs/rooms/1/x.rb', 'renamed', 'gs/rooms/1/wayto/stringproc-2.rb'), f('dr/images/wayto.png')]) {
+    assert.strictEqual(labelsFor([file], '').includes('stringproc'), diff.isProc(file), file.filename)
+  }
   assert.deepStrictEqual(labelsFor([f('dr/rooms/9/room.json', 'added'), f('dr/rooms/8/room.json', 'removed')], ''), ['deleted-room', 'game: dr', 'new-room'])
   assert.deepStrictEqual(labelsFor([f('gs/images/x.png', 'added')], H('gs')), ['game: gs', 'images', 'in-game'])
   assert.deepStrictEqual(labelsFor([f('gs/rooms/2/room.json', 'renamed', 'gs/rooms/1/room.json')], ''), ['deleted-room', 'game: gs', 'new-room'])
