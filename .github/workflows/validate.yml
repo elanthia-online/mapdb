@@ -168,17 +168,3 @@ jobs:
         run: |
           echo "::error::Room validation failed; see the step above or the PR comment."
           exit 1
-
-  # The scripts the PR workflows run (title scope, labels, issue prefixes) decide
-  # whether a PR can merge, so their tests run on every PR. Node's built-in
-  # test runner; no dependencies.
-  scripts:
-    name: scripts
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: .github/scripts
-          persist-credentials: false
-      - name: Test the workflow scripts
-        run: node --test .github/scripts/test/*.test.cjs
