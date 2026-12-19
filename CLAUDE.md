@@ -17,7 +17,8 @@ and its README is the reference for the format.
   `wayto` or `timeto` doesn't refer to**, so link new StringProcs (or commit) first. Then
   `check` must say all rooms are canonical.
 - **Never reformat StringProc code** (`<game>/rooms/*/wayto|timeto/*.rb`). It runs on players' machines;
-  change it only on purpose, and expect maintainer review.
+  change it only on purpose. CODEOWNERS requests a map maintainer's review (the ruleset requires one
+  approval, not yet a code owner's).
 - Map images in `<game>/images/` are binary (`.gitattributes`). Never rename one without updating
   every room whose `image` names it, and never put a new picture under an old name: clients only
   download names they don't have.
@@ -43,6 +44,13 @@ git diff --name-only -z main -- gs/rooms | $C validate-files --base <main checko
   Its logic is in `.github/scripts/validation-comment.cjs`. It also labels the PR (`pr-labels.cjs`)
   and posts the Ruby diff of changed StringProcs (`stringproc-diff.cjs`), both from the API's file
   listing, never from the artifact.
+- `scripts.yml` (required check `scripts`): tests the workflow scripts in `.github/scripts/` with
+  `node --test .github/scripts/test/*.test.cjs`; run that after changing any `.cjs` there.
+- `semantic-pr.yml` (workflow `pull-request-rules`, required checks `semantic-pr` and `game-scope`):
+  the title must be a conventional commit, and its scope must match the games the PR changes
+  (`pr-scope.cjs`).
+- `issue-game.yml`: keeps an issue's `game:` label and title prefix in step with its form's Game field
+  (`issue-game.cjs`).
 - `release-please.yaml`: release PRs, and the release assets.
 - `.github/scripts/check-images.rb`: run by `validate.yml` on `<game>/images` against the built map.
   Every room's `image` must be a file there; files must be PNG, GIF or JPEG under 5 MB. A file can't
