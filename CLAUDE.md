@@ -40,7 +40,9 @@ git diff --name-only -z main -- gs/rooms | $C validate-files --base <main checko
   base branch with a pinned cartographer commit, checks and builds both games' trees (on every PR, so
   a `CARTOGRAPHER_REF` bump is tested), and uploads the results.
 - `validation-comment.yml` (workflow_run, trusted): posts them, treating them as untrusted text.
-  Its logic is in `.github/scripts/validation-comment.cjs`.
+  Its logic is in `.github/scripts/validation-comment.cjs`. It also labels the PR (`pr-labels.cjs`)
+  and posts the Ruby diff of changed StringProcs (`stringproc-diff.cjs`), both from the API's file
+  listing, never from the artifact.
 - `release-please.yaml`: release PRs, and the release assets.
 - `.github/scripts/check-images.rb`: run by `validate.yml` on `<game>/images` against the built map.
   Every room's `image` must be a file there; files must be PNG, GIF or JPEG under 5 MB. A file can't

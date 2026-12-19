@@ -40,4 +40,10 @@ function parseSubmitHeader (body) {
   return { version: m[1].toLowerCase(), fields }
 }
 
-module.exports = { GAMES, gamesTouched, scopeFor, parseSubmitHeader }
+// A StringProc file: <game>/rooms/<id>/{wayto,timeto}/... The `stringproc`
+// label and the StringProc diff comment both use this, so they agree.
+const PROC_FILE = /^(gs|dr)\/rooms\/\d+\/(wayto|timeto)\//
+// A listed PR file (pulls.listFiles shape) that is or was a StringProc.
+const isProcFile = f => PROC_FILE.test(f.filename) || (!!f.previous_filename && PROC_FILE.test(f.previous_filename))
+
+module.exports = { GAMES, gamesTouched, scopeFor, parseSubmitHeader, PROC_FILE, isProcFile }
