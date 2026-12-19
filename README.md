@@ -112,9 +112,9 @@ rooms you add or edit must be canonical and must pass every check: field types, 
 Deleting a room fails while another room still leads to it. Only problems your change introduces
 count; older problems in a room you edit don't block you.
 
-StringProcs are Ruby that runs on every player's machine, so CODEOWNERS asks a map maintainer to
-review changes to them (and to images and workflows). The branch ruleset requires one approval and
-doesn't yet require it to be a code owner's. CI posts the Ruby diff of every StringProc a PR adds, changes or removes as a comment, so it
+StringProcs are Ruby that runs on every player's machine, so changes to them (and to images and
+workflows) need a map maintainer's approval: CODEOWNERS names `@elanthia-online/mapdb-maintainers`,
+and the branch ruleset requires a code owner's review. CI posts the Ruby diff of every StringProc a PR adds, changes or removes as a comment, so it
 can be read without opening each file.
 
 ### Titles and labels
@@ -140,7 +140,7 @@ Pull requests are labeled from the files they change, after validation runs:
 | Label | When |
 |---|---|
 | `game: gs`, `game: dr` | Files under `gs/` or `dr/` |
-| `stringproc` | Any file under a room's `wayto/` or `timeto/` (CODEOWNERS asks a map maintainer to review it) |
+| `stringproc` | Any file under a room's `wayto/` or `timeto/` (a map maintainer must approve it) |
 | `new-room`, `deleted-room` | A `room.json` added or removed |
 | `images` | Files under `gs/images/` or `dr/images/` |
 | `in-game` | Opened by `;repository mapdb submit` (below; not released yet) |

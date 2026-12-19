@@ -17,8 +17,8 @@ and its README is the reference for the format.
   `wayto` or `timeto` doesn't refer to**, so link new StringProcs (or commit) first. Then
   `check` must say all rooms are canonical.
 - **Never reformat StringProc code** (`<game>/rooms/*/wayto|timeto/*.rb`). It runs on players' machines;
-  change it only on purpose. CODEOWNERS requests a map maintainer's review (the ruleset requires one
-  approval, not yet a code owner's).
+  change it only on purpose, and expect a map maintainer's review (the ruleset requires a code
+  owner's approval for StringProcs, images and workflows).
 - Map images in `<game>/images/` are binary (`.gitattributes`). Never rename one without updating
   every room whose `image` names it, and never put a new picture under an old name: clients only
   download names they don't have.
