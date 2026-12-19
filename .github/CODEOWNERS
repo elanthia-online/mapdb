@@ -1,5 +1,6 @@
 # StringProcs are Ruby that runs on every player's machine; images ship to every client; the
-# workflows and their scripts decide what is checked. All of them need a map maintainer's review.
+# workflows and their scripts decide what is checked. All of them need a map maintainer's approval
+# (the ruleset requires code-owner review).
 # Plain room data (room.json) has no owner here, so it follows the branch ruleset alone.
 /.github/ @elanthia-online/mapdb-maintainers
 /gs/rooms/**/wayto/ @elanthia-online/mapdb-maintainers

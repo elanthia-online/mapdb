@@ -52,7 +52,7 @@ Each [release](https://github.com/elanthia-online/mapdb/releases) has:
 
 | Asset | For |
 |---|---|
-| `mapdb-gs.json`, `mapdb-dr.json` | Lich. The whole map in Lich's native format, StringProcs inline; Lich loads the newest `map-<epoch>.json` in its data directory for the game instance you are logged in to: `data/GSIV/` for GemStone Prime and `data/DR/` for DragonRealms Prime, with a directory of their own for Platinum, Shattered, the test instances and the DR variants (`File.join(DATA_DIR, XMLData.game)`). |
+| `mapdb-gs.json`, `mapdb-dr.json` | Lich. The whole map in Lich's native format, StringProcs inline; Lich loads the newest `map-<epoch>.json` in its data directory for the game instance you are logged in to, so save the download there as `map-<unix time>.json`: `data/GSIV/` for GemStone Prime and `data/DR/` for DragonRealms Prime, with a directory of their own for Platinum, Shattered, the test instances and the DR variants (`File.join(DATA_DIR, XMLData.game)`). |
 | `mapdb-gs-userland.json` + `stringprocs-gs.tar.gz`, `mapdb-dr-userland.json` + `stringprocs-dr.tar.gz` | Clients that resolve StringProcs themselves (VellumFE). StringProcs are `;e Cartographer.evaluate_script('wayto/room-<from>-to-<to>.rb')` references to files in the tarball. Lich can't load this format. |
 
 The newest release's assets are always at a fixed address:
@@ -78,7 +78,7 @@ https://raw.githubusercontent.com/elanthia-online/mapdb/<tag>/<game>/images/<ima
 spaces and commas). Lich looks for the files in `maps/` (`MAP_DIR`), one directory for both games.
 A name always means the same picture, so a file you already have never needs downloading again.
 
-Releases before the DragonRealms map was added (v0.3.0 and earlier) had only `mapdb.json` and
+Releases before the DragonRealms map was added (v0.2.1 to v0.3.0) had only `mapdb.json` and
 `stringprocs.tar.gz`, the GS userland pair. Those names are gone; use `mapdb-gs-userland.json`
 and `stringprocs-gs.tar.gz`.
 
@@ -112,8 +112,9 @@ rooms you add or edit must be canonical and must pass every check: field types, 
 Deleting a room fails while another room still leads to it. Only problems your change introduces
 count; older problems in a room you edit don't block you.
 
-StringProcs are Ruby that runs on every player's machine, so changes to them need a maintainer's
-review. CI posts the Ruby diff of every StringProc a PR adds, changes or removes as a comment, so it
+StringProcs are Ruby that runs on every player's machine, so changes to them (and to images and
+workflows) need a map maintainer's approval: CODEOWNERS names `@elanthia-online/mapdb-maintainers`,
+and the branch ruleset requires a code owner's review. CI posts the Ruby diff of every StringProc a PR adds, changes or removes as a comment, so it
 can be read without opening each file.
 
 ### Titles and labels
@@ -127,10 +128,11 @@ it's about. A pull request's title becomes its squash commit and its line in `CH
 | Pull request changing `dr/` | `type(dr): summary` | `feat(dr): add the exit from room 1903 to 1904` |
 | Pull request changing both | `type(gs,dr): summary` | `fix(gs,dr): drop the stray timeto keys` |
 | Anything else | no game scope | `ci: ...`, `docs: ...` |
-| Issue | `gs: summary`, `dr: summary` | `gs: room 25218 has no exit to the SoS pit` |
+| Issue | `gs: summary`, `dr: summary`, or `gs,dr: summary` for both | `gs: room 25218 has no exit to the SoS pit` |
 
 Use `fix` for corrections and `feat` for new rooms, areas or routes. The `game-scope` check fails a
 pull request whose scope doesn't match the files it changes, and says what the title should be.
+A pull request needs four checks to pass: `validate`, `scripts`, `semantic-pr` and `game-scope`.
 Issues opened from a form get their prefix and `game:` label from the form's Game field.
 
 Pull requests are labeled from the files they change, after validation runs:
@@ -138,16 +140,18 @@ Pull requests are labeled from the files they change, after validation runs:
 | Label | When |
 |---|---|
 | `game: gs`, `game: dr` | Files under `gs/` or `dr/` |
-| `stringproc` | Any file under a room's `wayto/` or `timeto/` (a map maintainer must review it) |
+| `stringproc` | Any file under a room's `wayto/` or `timeto/` (a map maintainer must approve it) |
 | `new-room`, `deleted-room` | A `room.json` added or removed |
 | `images` | Files under `gs/images/` or `dr/images/` |
-| `in-game` | Opened by `;repository mapdb submit` (below) |
+| `in-game` | Opened by `;repository mapdb submit` (below; not released yet) |
 
 ### Submitting from inside Lich
 
-`;repository mapdb submit` (lich-5 RFC 1678, §5.5.2) opens pull requests from the player's own fork.
-GitHub doesn't apply the pull request template to a pull request opened through the API, so the
-client writes the title and body itself, in this format:
+`;repository mapdb submit` is planned (lich-5 RFC 1678, §5.5.2; stage 2 of repository.lic v3, not
+released yet). It will open pull requests from the player's own fork. GitHub doesn't apply the pull
+request template to a pull request opened through the API, so the client will write the title and
+body itself, in this format. The checks enforce only the header's `game` and the title's
+conventional-commit form and scope; the rest is what the client will follow, and nothing checks it:
 
 - **One game per pull request.** The game comes from `XMLData.game`: any `GS` instance is `gs`, any
   `DR` instance is `dr`.
