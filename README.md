@@ -150,7 +150,8 @@ Pull requests are labeled from the files they change, after validation runs:
 `;repository mapdb submit` is planned (lich-5 RFC 1678, §5.5.2; stage 2 of repository.lic v3, not
 released yet). It will open pull requests from the player's own fork. GitHub doesn't apply the pull
 request template to a pull request opened through the API, so the client will write the title and
-body itself. The checks already enforce this format:
+body itself, in this format. The checks enforce only the header's `game` and the title's
+conventional-commit form and scope; the rest is what the client will follow, and nothing checks it:
 
 - **One game per pull request.** The game comes from `XMLData.game`: any `GS` instance is `gs`, any
   `DR` instance is `dr`.
